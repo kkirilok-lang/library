@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>Моя бібліотека</title>
+
+<style>
+body {
+  background:#121212;
+  color:#e0e0e0;
+  font-family: Arial, sans-serif;
+  padding:20px;
+}
+
+h1 { text-align:center; }
+
+input, textarea, button {
+  width:100%;
+  margin:6px 0;
+  padding:8px;
+  background:#1e1e1e;
+  color:#fff;
+  border:1px solid #333;
+  border-radius:6px;
+}
+
+button {
+  cursor:pointer;
+}
+
+.books {
+  margin-top:20px;
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap:20px;
+}
+
+.book img {
+  width:100%;
+  border-radius:10px;
+}
+
+.book {
+  background:#1b1b1b;
+  padding:10px;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📚 Моя бібліотека</h1>
+
+<input type="file" id="image" accept="image/*">
+<input type="text" id="title" placeholder="Назва книги">
+<textarea id="plot" placeholder="Сюжет книги"></textarea>
+<input type="text" id="rate" placeholder="Оцінка (⭐⭐⭐⭐☆)">
+<button onclick="addBook()">Додати книгу</button>
+
+<div class="books" id="books"></div>
+
+<script>
+let books = JSON.parse(localStorage.getItem("books")) || [];
+
+function saveBooks() {
+  localStorage.setItem("books", JSON.stringify(books));
+}
+
+function renderBooks() {
+  const container = document.getElementById("books");
+  container.innerHTML = "";
+  books.forEach(book => {
+    container.innerHTML += `
+      <div class="book">
+        <img src="${book.image}">
+        <h3>${book.title}</h3>
+        <p>${book.plot}</p>
+        <p><strong>Оцінка:</strong> ${book.rate}</p>
+      </div>
+    `;
+  });
+}
+
+function addBook() {
+  const imgInput = document.getElementById("image");
+  if (!imgInput.files[0]) {
+    alert("Додай обкладинку");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const book = {
+      image: reader.result,
+      title: document.getElementById("title").value,
+      plot: document.getElementById("plot").value,
+      rate: document.getElementById("rate").value
+    };
+
+    books.push(book);
+    saveBooks();
+    renderBooks();
+
+    image.value = title.value = plot.value = rate.value = "";
+  };
+  reader.readAsDataURL(imgInput.files[0]);
+}
+
+renderBooks();
+</script>
+
+</body>
+</html>
